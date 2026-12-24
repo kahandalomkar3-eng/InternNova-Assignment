@@ -1,0 +1,96 @@
+====================================================================
+WEEK 3 MINI PROJECT: STUDENT PERFORMANCE PASS/FAIL PREDICTION
+Dataset Note: Synthetic Student Performance Dataset (SYN001 - SYN150)
+====================================================================
+
+[1] Dataset Loading
+--------------------------------------------------------------------
+Loaded File      : c:\Users\kahan\OneDrive\Desktop\InternNova\Week3 - AI\Mini_Project\student_performance.csv
+Initial Shape    : 153 rows x 6 columns
+Missing Values   : 5 total
+Student_ID          0
+Study_Hours         2
+Attendance          1
+Previous_Marks      1
+Assignment_Score    1
+Final_Result        0
+Duplicate Rows   : 3
+
+First 5 Rows:
+Student_ID  Study_Hours  Attendance  Previous_Marks  Assignment_Score Final_Result
+    SYN001         17.4        92.4            57.9              86.4         Pass
+    SYN002         10.5        72.2            57.7              61.3         Fail
+    SYN003         19.1        85.0            91.2              77.3         Pass
+    SYN004         15.8        71.6            51.9              71.5         Pass
+    SYN005          NaN        43.9            41.4              53.4         Fail
+
+[2] Data Cleaning & Target Encoding
+--------------------------------------------------------------------
+After Deduplication : 150 unique rows (removed 3 duplicates)
+Missing values in numeric features will be imputed with training-set medians inside the ML Pipeline (zero data leakage).
+
+[3] Features & Target Selection
+--------------------------------------------------------------------
+Features (X) : ['Study_Hours', 'Attendance', 'Previous_Marks', 'Assignment_Score'] | shape = (150, 4)
+Target   (y) : Final_Result (Fail=0, Pass=1) | shape = (150,)
+Class Counts : Pass=84, Fail=66
+
+[4] Train-Test Split (80% Train / 20% Test, random_state=42)
+--------------------------------------------------------------------
+Pipeline Flow: Training Data -> Model Learning -> Testing Data -> Prediction
+X_train shape : (120, 4) | y_train shape : (120,)
+X_test  shape : (30, 4)  | y_test  shape : (30,)
+
+[5] Model Training (LogisticRegression inside Pipeline)
+--------------------------------------------------------------------
+Fitted SimpleImputer(median), StandardScaler, and LogisticRegression ONLY on X_train.
+Learned Feature Coefficients (scaled): {'Study_Hours': 1.6403, 'Attendance': 1.2855, 'Previous_Marks': 1.2665, 'Assignment_Score': 0.4547}
+Learned Intercept                  : 0.6598
+
+[6] Model Evaluation on Unseen Test Set
+--------------------------------------------------------------------
+Actual Test Accuracy : 0.9667 (96.67%)
+
+Confusion Matrix (rows=Actual [Fail, Pass], cols=Predicted [Fail, Pass]):
+[[13  0]
+ [ 1 16]]
+
+Classification Report:
+precision    recall  f1-score   support
+
+        Fail       0.93      1.00      0.96        13
+        Pass       1.00      0.94      0.97        17
+
+    accuracy                           0.97        30
+   macro avg       0.96      0.97      0.97        30
+weighted avg       0.97      0.97      0.97        30
+
+Sample Actual vs. Predicted Results (First 10 Test Records):
+Actual Predicted  Pass_Prob  Correct
+  PASS      PASS      0.999     True
+  PASS      PASS      0.998     True
+  PASS      PASS      0.962     True
+  PASS      PASS      0.775     True
+  FAIL      FAIL      0.142     True
+  PASS      PASS      0.788     True
+  FAIL      FAIL      0.024     True
+  FAIL      FAIL      0.003     True
+  PASS      PASS      0.967     True
+  PASS      PASS      0.995     True
+
+[7] Predictions for 3 New Student Inputs
+--------------------------------------------------------------------
+  Student 1: Study_Hours=18.0, Attendance=92.0%, Prev_Marks=82.0, Assignment=85.0 -> Prediction: PASS (Pass Prob: 99.89%)
+  Student 2: Study_Hours=12.0, Attendance=78.0%, Prev_Marks=64.0, Assignment=68.0 -> Prediction: PASS (Pass Prob: 88.26%)
+  Student 3: Study_Hours=3.5, Attendance=50.0%, Prev_Marks=32.0, Assignment=35.0 -> Prediction: FAIL (Pass Prob: 0.19%)
+
+[8] Limitations & Future Improvements
+--------------------------------------------------------------------
+Limitations:
+  - Uses a synthetic dataset (150 unique records), so patterns reflect simulated relationships rather than real institutional data.
+  - Only 4 academic features are included; socio-economic, health, or exam-stress factors are not modeled.
+  - Logistic Regression assumes a linear decision boundary in standardized feature space.
+Future Improvements:
+  - Validate on a larger, real-world multi-semester student dataset.
+  - Compare Logistic Regression against Decision Trees, Random Forests, and Gradient Boosting using k-fold cross-validation.
+  - Add hyperparameter tuning (GridSearchCV) and richer behavioral features.
